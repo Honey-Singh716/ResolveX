@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { BarChart3, Menu, ShieldCheck, Users, X, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { HomeHero } from '../components/home/HomeHero'
+import { ResolveXIntro } from '../components/home/ResolveXIntro'
 
 const FEATURES = [
   { icon: Users, title: 'Multi-Organization', text: 'Manage multiple teams and clients.' },
@@ -36,10 +37,13 @@ const FLOW = ['Organization', 'Client', 'Ticket', 'Assignee'] as const
 
 export const LandingPage: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showIntro, setShowIntro] = useState(true)
   const closeMenu = () => setMenuOpen(false)
+  const finishIntro = useCallback(() => setShowIntro(false), [])
 
   return (
     <div className="rx-landing">
+      {showIntro && <ResolveXIntro onComplete={finishIntro} />}
       <header className="rx-nav">
         <div className="rx-wrap rx-nav-bar">
           <Link to="/" className="rx-nav-brand" onClick={closeMenu}>

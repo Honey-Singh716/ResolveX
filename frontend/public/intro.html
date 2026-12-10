@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResolveX</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:Sora,sans-serif;color:#3b2216;min-height:100vh;display:block}
+button{font:inherit;cursor:pointer}
+
+/* ===== intro ===== */
+#intro{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 50% 42%,#5c3826,#2b170e 70%);clip-path:circle(150% at 50% 45%);transition:clip-path .9s cubic-bezier(.76,0,.24,1)}
+#intro.out{clip-path:circle(0 at 50% 45%)}
+#intro.gone{display:none}
+#mark{width:min(220px,54vw);filter:drop-shadow(0 0 16px #ffffff55);transition:transform .7s}
+.word #mark{transform:scale(.8)}
+.x{fill:none;stroke:url(#g);stroke-width:22;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1.01;transition:stroke-dashoffset 1s}
+.play .x{stroke-dashoffset:0;transition-delay:2.9s}
+#ring{opacity:0;fill:none;stroke:#ffffff;transform-origin:100px 100px}
+.hit #ring{animation:ring .9s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.8)}}
+h1{display:flex;font-size:clamp(44px,12vw,72px);letter-spacing:-.03em;margin-top:8px}
+h1 span{opacity:0;transform:translateY(30px);filter:blur(12px);transition:.6s cubic-bezier(.2,.9,.3,1.3)}
+.word h1 span{opacity:1;transform:none;filter:none}
+#tag{opacity:0;color:#e6d3c5;transition:opacity .6s .45s}
+.word #tag{opacity:1}
+#load{position:absolute;bottom:9vh;width:min(220px,60vw);text-align:center;font-size:13px;opacity:0}
+.play #load{opacity:1}
+#track{height:3px;background:#ffffff22;border-radius:3px;margin-bottom:10px;overflow:hidden}
+#bar{height:100%;background:#ffffff;transform-origin:left;transform:scaleX(0)}
+#gate{position:absolute;bottom:14vh;display:grid;gap:14px;justify-items:center}
+#go{border:0;border-radius:40px;padding:15px 34px;background:#ffffff;color:#3b2216;font-weight:700}
+.play #gate{display:none}
+h1 span{display:inline-block;text-align:center;transition:none}
+#intro{overflow:hidden}
+#mark,#tag{perspective:600px}
+#chaos{position:absolute;inset:0;pointer-events:none}
+#chaos div{position:absolute;top:42%;width:100%;display:flex;justify-content:center;font-weight:700;font-size:clamp(30px,7.5vw,68px);white-space:nowrap}
+#chaos b{display:inline-block;opacity:0}
+.echo{fill:none;stroke:#ffffff;stroke-width:3;stroke-linecap:round;stroke-dasharray:90 400;transform-origin:100px 100px;opacity:0}
+.hit .echo{animation:echo 1.8s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes echo{20%{opacity:.9}100%{opacity:.15;transform:rotate(540deg)}}
+.hit #mark{animation:flip .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes flip{from{transform:rotateY(-360deg) scale(1.25)}}
+#wipe{position:absolute;inset:0;background:linear-gradient(110deg,#ffffff,#d9b99f);transform:translateX(-101%);pointer-events:none}
+/* premium background */
+#intro{background:radial-gradient(ellipse at 50% 40%,#4a2b1c,#24130b 55%,#0f0704)}
+#bg,#bg>*{position:absolute;pointer-events:none}
+#bg{inset:0;z-index:-1;overflow:hidden}
+.glow{width:70vmax;height:70vmax;border-radius:50%;animation:drift 9s ease-in-out infinite alternate}
+.g1{top:-35vmax;left:-25vmax;background:radial-gradient(closest-side,#c58a5c66,transparent)}
+.g2{bottom:-40vmax;right:-25vmax;background:radial-gradient(closest-side,#e9c3a04d,transparent);animation-delay:-5s}
+@keyframes drift{to{transform:translate(9vmax,6vmax) scale(1.25)}}
+.rings{inset:-20%;background:repeating-radial-gradient(circle at 50% 45%,transparent 0 79px,#f3d9c418 80px 81px);-webkit-mask:radial-gradient(circle,#000 15%,transparent 65%);mask:radial-gradient(circle,#000 15%,transparent 65%);animation:breathe 6s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.12)}}
+.beam{top:-50%;bottom:-50%;left:-40%;width:22%;background:linear-gradient(90deg,transparent,#fff1e414,transparent);transform:rotate(18deg);animation:beam 5s ease-in-out infinite}
+@keyframes beam{to{left:130%}}
+.grain{inset:0;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card{padding:12px 16px;border-radius:14px;font-size:12px;white-space:nowrap;color:#f7e9dd;background:#ffffff0d;border:1px solid #ffffff24;backdrop-filter:blur(8px);box-shadow:0 18px 40px #0006;opacity:.75;animation:float 4s ease-in-out infinite alternate}
+.card small{display:block;color:#d9b99f;margin-top:4px}
+@keyframes float{to{translate:0 -18px}}
+@media(max-width:600px){.card{scale:.8}}
+/* shine */
+.word h1 span{animation:glint 1.6s ease-in-out 1.2s 2}
+@keyframes glint{25%{color:#ffd9ae;text-shadow:0 0 12px #ffdcb4,0 0 36px #e8a76a}50%{color:#fff;text-shadow:none}}
+.spark{opacity:0;fill:#fff6ea;transform-box:fill-box;transform-origin:center}
+.hit .spark{animation:spark 1.3s ease-in-out 2}
+@keyframes spark{50%{opacity:1;transform:scale(1.4) rotate(90deg)}}
+#go,.card{position:relative;overflow:hidden}
+.card{position:absolute}
+#go::after,.card::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fff8,transparent);animation:sheen 3.5s ease-in-out infinite}
+.card::after{opacity:.35;animation-delay:1.2s}
+@keyframes sheen{55%,100%{left:140%}}
+#bg .dust{bottom:-10px;border-radius:50%;background:#ffe3c4;box-shadow:0 0 10px 2px #f0b98199;opacity:0;animation:rise linear infinite}
+@keyframes rise{20%{opacity:.8}55%{opacity:.25}75%{opacity:.7}100%{transform:translate(var(--x),-105vh);opacity:0}}
+#bg{transition:translate .6s ease-out}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div id="bg" aria-hidden="true">
+    <div class="glow g1"></div><div class="glow g2"></div>
+    <div class="rings"></div><div class="beam"></div>
+    <div class="card" style="top:13%;left:7%">Login not working<small>Client portal, open</small></div>
+    <div class="card" style="top:18%;right:7%;animation-delay:-2s">Invoice mismatch<small>Assigned to team</small></div>
+    <div class="card" style="bottom:24%;left:9%;animation-delay:-1s">Report not loading<small>In progress</small></div>
+    <div class="card" style="bottom:20%;right:8%;animation-delay:-3s">Access request<small>Resolved</small></div>
+    <div class="grain"></div>
+  </div>
+  <svg id="mark" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="160" x2="160" y2="40"><stop stop-color="#d9b99f"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+    <circle id="ring" cx="100" cy="100" r="80"/>
+    <circle class="echo" cx="100" cy="100" r="88"/>
+    <circle class="echo" cx="100" cy="100" r="104" style="animation-direction:reverse;opacity:0"/>
+    <path class="x" id="a" pathLength="1"/>
+    <path class="x" id="b" pathLength="1"/>
+    <path class="spark" d="M150 30Q153 47 170 50Q153 53 150 70Q147 53 130 50Q147 47 150 30Z"/>
+    <path class="spark" style="animation-delay:.5s" d="M50 136Q52 148 64 150Q52 152 50 164Q48 152 36 150Q48 148 50 136Z"/>
+  </svg>
+  <h1 aria-label="ResolveX"></h1>
+  <p id="tag">Every client. Every issue. Organised.</p>
+  <div id="chaos" aria-hidden="true"></div>
+  <div id="wipe"></div>
+  <div id="load"><div id="track"><div id="bar"></div></div><span id="pct">0%</span></div>
+</div>
+
+<script>
+const BRAND = "ResolveX";   // apna naam yahan likho
+const $ = s => document.querySelector(s);
+const intro = $("#intro"), h1 = $("h1");
+h1.setAttribute("aria-label", BRAND);
+[...BRAND].forEach((c, i) => {
+  const s = document.createElement("span");
+  s.textContent = c === " " ? "\u00a0" : c;
+  s.style.transitionDelay = i * 70 + "ms";
+  h1.append(s);
+});
+
+/* sound: code se banta hai, mp3 ki zarurat nahi */
+let ac = null;
+function tone(f, delay, dur, vol = .12, to = f, type = "sine") {
+  if (!ac || ac.state !== "running") return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .03);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + dur);
+}
+function noise(dur, from, to, vol) {
+  if (!ac || ac.state !== "running") return;
+  const t = ac.currentTime, b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+  b.getChannelData(0).forEach((_, i, d) => d[i] = Math.random() * 2 - 1);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = "bandpass";
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + dur * .3);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f).connect(g).connect(ac.destination);
+  s.start(t);
+}
+
+let timers = [], run = 0;
+const rnd = n => (Math.random() - .5) * 2 * n;
+const jumble = (x, y) => `translate(${rnd(x)}px,${rnd(y)}px) rotate(${rnd(200)}deg) scale(${1 + Math.random()})`;
+
+function step(text) {             // har step saaf, line se aata hai
+  const row = document.createElement("div");
+  $("#chaos").append(row);
+  row.textContent = text;
+  const from = $("#chaos").children.length % 2 ? 3 : .3;
+  row.animate([
+    {opacity: 0, transform: `scale(${from})`, filter: "blur(14px)"},
+    {opacity: 1, transform: "scale(1)", filter: "blur(0px)", offset: .3},
+    {opacity: 1, transform: "scale(1.08)", filter: "blur(0px)", offset: .75},
+    {opacity: 0, transform: "scale(2.6)", filter: "blur(10px)"}
+  ], {duration: 950, fill: "both", easing: "ease-in-out"});
+  at(1150, () => row.remove());
+  tone(520, 0, .18, .1);
+}
+
+function scramble(id) {            // jumbled letters apni jagah lock hote hain
+  const spans = [...h1.children], t0 = performance.now();
+  spans.forEach((s, i) => {
+    s.style.width = s.offsetWidth + "px";
+    s.animate([
+      {opacity: 0, transform: jumble(200, 200)},
+      {opacity: 1, transform: jumble(40, 60), offset: .5},
+      {opacity: 1, transform: "none"}
+    ], {duration: 700 + i * 100, easing: "cubic-bezier(.2,.8,.3,1.3)", fill: "backwards"});
+    tone(600 + i * 90, (700 + i * 100) / 1000, .07, .07, 600 + i * 90, "square");
+  });
+  (function frame() {
+    if (id !== run) return;
+    const t = performance.now() - t0;
+    spans.forEach((s, i) => s.textContent = t < 700 + i * 100 ? "#%&?XZKR7"[Math.random() * 9 | 0] : BRAND[i]);
+    if (t < 700 + spans.length * 100) setTimeout(frame, 50);
+  })();
+}
+
+function slice() {                 // happysad jaisa slice glitch
+  h1.animate([
+    {clipPath: "inset(0 0 0 0)", transform: "none"},
+    {clipPath: "inset(0 0 55% 0)", transform: "translateX(-14px) skewX(20deg)"},
+    {clipPath: "inset(50% 0 0 0)", transform: "translateX(14px) skewX(-20deg)"},
+    {clipPath: "inset(0 0 0 0)", transform: "none"}
+  ], {duration: 320});
+  noise(.2, 4000, 800, .12);
+}
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+const shapes = {
+  a: [[50,50,190,10,-10,80,100,100,215,120,0,190,150,150], [50,50,67,67,83,83,100,100,117,117,133,133,150,150]],
+  b: [[150,50,10,0,225,140,100,100,-25,60,200,200,50,150], [150,50,133,67,117,83,100,100,83,117,67,133,50,150]]
+};
+function morph(p) {
+  for (const k in shapes) {
+    const [from, to] = shapes[k], n = from.map((v, i) => v + (to[i] - v) * p);
+    $("#" + k).setAttribute("d", `M${n.slice(0,2)}C${n.slice(2,8)}C${n.slice(8)}`);
+  }
+}
+function untangle(id) {
+  const start = performance.now();
+  (function frame(now) {
+    if (id !== run) return;
+    const p = Math.min(Math.max((now - start) / 1000, 0), 1);
+    morph(p * p * (3 - 2 * p));
+    if (p < 1) requestAnimationFrame(frame);
+  })(start);
+}
+morph(0);
+
+for (let i = 0; i < 36; i++) {      // udti hui golden dust
+  const d = document.createElement("div"), size = 1.5 + Math.random() * 3.5;
+  d.className = "dust";
+  d.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:${-Math.random() * 15}s;--x:${Math.random() * 120 - 60}px`;
+  $("#bg").append(d);
+}
+intro.addEventListener("pointermove", e => {   // mouse ke saath halka depth
+  $("#bg").style.translate = `${(.5 - e.clientX / innerWidth) * 24}px ${(.5 - e.clientY / innerHeight) * 24}px`;
+});
+
+function play(sound) {
+  if (sound) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }
+  else ac = null;
+  const id = ++run;
+  intro.classList.add("play");
+  $("#mark").style.visibility = "hidden";
+  ["Issue posted", "Team assigned", "Issue resolved"].forEach((w, i) => at(i * 950, () => step(w)));
+  $("#bar").animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 7400, fill: "forwards"});
+  const t0 = performance.now();
+  (function count(now) {
+    if (id !== run) return;
+    const p = Math.min(Math.max((now - t0) / 7400, 0), 1);
+    $("#pct").textContent = Math.round(p * 100) + "%";
+    if (p < 1) requestAnimationFrame(count);
+  })(t0);
+  at(2900, () => {
+    $("#mark").style.visibility = "";
+    $("#mark").animate([{transform: "scale(3.5)", opacity: 0}, {transform: "scale(1)", opacity: 1}], {duration: 900, easing: "cubic-bezier(.2,.8,.2,1)"});
+    [196, 208, 277].forEach(f => tone(f, 0, 1, .05, f * 1.06, "sawtooth"));
+    $("#a").style.transition = $("#b").style.transition = "stroke-dashoffset .6s";
+  });
+  at(3800, () => { untangle(id); noise(.8, 300, 2500, .12); });
+  at(4750, () => { intro.classList.add("hit"); tone(150, 0, .3, .3, 55); tone(1320, 0, .5, .12); });
+  at(5150, () => { intro.classList.add("word"); scramble(id); });
+  at(6550, () => {
+    slice();
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, 1.2, .09, f, "triangle"));
+  });
+  at(7450, () => {
+    ["h1", "#tag", "#load", ".echo"].forEach(q => intro.querySelectorAll(q).forEach(el =>
+      el.animate([{opacity: 0}], {duration: 300, fill: "forwards"})));
+    $("#mark").style.filter = "none";
+    $("#mark").animate([
+      {transform: "scale(.8)"},
+      {transform: "scale(.6)", offset: .25},
+      {transform: "scale(60)"}
+    ], {duration: 1000, fill: "forwards", easing: "cubic-bezier(.7,0,.9,.5)"});
+    noise(1, 200, 3500, .2);
+  });
+  at(8450, () => {
+    intro.animate([{opacity: 1}, {opacity: 0}], {duration: 500, fill: "forwards"});
+    tone(160, 0, .5, .2, 60);
+  });
+  at(8950, () => {
+    intro.classList.add("gone");
+    parent.postMessage({type: "resolvex-intro-complete"}, "*");
+  });
+}
+
+function reset() {
+  run++; timers.forEach(clearTimeout); timers = [];
+  intro.className = "";
+  morph(0);
+  intro.getAnimations({subtree: true}).forEach(a => a.cancel());
+  $("#chaos").innerHTML = "";
+  $("#mark").style.filter = "";
+  $("#mark").style.visibility = "";
+  $("#bar").getAnimations().forEach(a => a.cancel());
+  $("#pct").textContent = "0%";
+}
+
+function restart() {
+  reset();
+  const lines = intro.querySelectorAll(".x");
+  lines.forEach(l => l.style.transition = "none");
+  void intro.offsetWidth;
+  lines.forEach(l => l.style.transition = "");
+  play(true);
+}
+// browser sound roke toh pehle tap par intro sound ke saath dobara chalega
+addEventListener("pointerdown", e => {
+  if (ac && ac.state === "suspended" && !intro.classList.contains("gone"))
+    ac.resume().then(restart);
+});
+
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  intro.classList.add("gone");
+  parent.postMessage({type: "resolvex-intro-complete"}, "*");
+}
+else play(true);
+</script>
+</body>
+</html>
